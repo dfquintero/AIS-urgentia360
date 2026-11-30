@@ -194,7 +194,6 @@ export class UrgenciasStore {
       revisado: null,
     };
     this.ordenesNuevas.update((l) => [...l, orden]);
-    if (!this.cortesManuales().has(episodioId)) this.cortesManuales.update((c) => new Map(c).set(episodioId, this.ahora()));
     this.registrarEvento(episodioId, 'ayudas', 'Orden solicitada', `${responsable}: ${tipo} — ${descripcion}`);
     return orden;
   }
