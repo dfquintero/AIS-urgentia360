@@ -76,12 +76,15 @@ export class UrgenciasStore {
     const cortes = this.cortesManuales();
     const editadas = this.ordenesEditadas();
     const lista = this.dataset.ordenes.flatMap((o) => {
-      const v = editadas.get(o.id) ?? o;
-      const estado = estadoOrden(v, Math.min(t, cortes.get(v.episodioId) ?? t));
-      return estado ? [{ ...v, estado }] : [];
+      const v = editadas.get(o.id);
+      const ord = v ?? o;
+      // Las órdenes nuevas o editadas a mano son registros reales: no se cortan por la marca de reproducción.
+      const limite = v ? t : Math.min(t, cortes.get(ord.episodioId) ?? t);
+      const estado = estadoOrden(ord, limite);
+      return estado ? [{ ...ord, estado }] : [];
     });
     for (const o of this.ordenesNuevas()) {
-      const estado = estadoOrden(o, Math.min(t, cortes.get(o.episodioId) ?? t));
+      const estado = estadoOrden(o, t);
       if (estado) lista.push({ ...o, estado });
     }
     return lista;
