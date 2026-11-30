@@ -86,6 +86,40 @@
       <button mat-flat-button type="button" [disabled]="!puedeRegistrar()" (click)="registrar()">
         {{ accion() === 'entrada' ? 'Registrar entrada' : pideDestino() ? 'Registrar egreso' : 'Registrar salida' }}
       </button>
+
+      <div class="pila-sm ordenes-episodio">
+        <span class="etiqueta">Ayudas diagnósticas del episodio</span>
+        @for (o of ordenesEpisodio(); track o.id) {
+          <div class="fila-sm orden-fila">
+            <span class="crece">
+              <strong>{{ o.descripcion }}</strong>
+              <span class="texto-suave"> · {{ o.tipo }} · {{ o.estado }}</span>
+            </span>
+            <button mat-stroked-button type="button" [disabled]="!proximoPasoOrden(o)" (click)="avanzarOrden(o)">
+              {{ proximoPasoOrden(o) ?? 'Completada' }}
+            </button>
+          </div>
+        } @empty {
+          <span class="texto-suave">Sin órdenes registradas en este episodio.</span>
+        }
+        <div class="fila">
+          <mat-form-field subscriptSizing="dynamic">
+            <mat-label>Tipo</mat-label>
+            <mat-select [(ngModel)]="tipoOrden">
+              @for (t of tiposOrden; track t) {
+                <mat-option [value]="t">{{ t }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field class="crece" subscriptSizing="dynamic">
+            <mat-label>Descripción del estudio</mat-label>
+            <input matInput [(ngModel)]="descOrden" placeholder="Cuadro hemático, radiografía…" />
+          </mat-form-field>
+          <button mat-stroked-button type="button" [disabled]="!descOrden().trim()" (click)="solicitarOrden()">
+            Solicitar orden
+          </button>
+        </div>
+      </div>
     } @else if (codigo().trim()) {
       <p class="texto-suave">Código no encontrado entre los episodios activos.</p>
     } @else {

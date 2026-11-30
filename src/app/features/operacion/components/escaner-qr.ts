@@ -17,6 +17,7 @@ import {
   requiereTriage,
 } from '../../../core/domain/flujo';
 import { DestinoEgreso, EtapaId, Episodio, NivelTriageId, SolicitudEscaneo } from '../../../core/models/urgencias.models';
+import { OrdenVisible } from '../../../core/services/urgencias.store';
 import { InsigniaTriage } from '../../../shared/ui/insignia-triage';
 import { LectorQr } from '../../../shared/ui/lector-qr';
 import { QrPaciente } from '../../../shared/ui/qr-paciente';
@@ -44,7 +45,12 @@ export class EscanerQr {
   /** Responsable registrado cuando no se elige uno (rol activo). */
   readonly responsableSugerido = input<string | null>(null);
   readonly codigo = model('');
+  /** Órdenes diagnósticas visibles (para solicitar y marcar sus pasos con el QR). */
+  readonly ordenes = input<OrdenVisible[]>([]);
   readonly escanear = output<SolicitudEscaneo>();
+  readonly ordenAccion = output<
+    { accion: 'avanzar'; ordenId: string } | { accion: 'solicitar'; tipo: string; descripcion: string }
+  >();
 
   protected readonly niveles = NIVELES_TRIAGE;
   protected readonly destinos = DESTINOS_EGRESO;
@@ -91,6 +97,32 @@ export class EscanerQr {
     source: computed(() => `${this.claveEscaneo()}|${this.opciones().join(',')}`),
     computation: () => this.opciones()[0] ?? null,
   });
+
+  protected readonly ordenesEpisodio = computed(() => {
+    const e = this.episodio();
+    return e ? this.ordenes().filter((o) => o.episodioId === e.id) : [];
+  });
+  protected readonly tiposOrden = ['Laboratorio', 'Imagen', 'Procedimiento', 'Otro'];
+  protected readonly tipoOrden = model('Laboratorio');
+  protected readonly descOrden = model('');
+
+  protected proximoPasoOrden(o: OrdenVisible): string | null {
+    if (o.estado === 'Revisada') return null;
+    if (o.toma == null) return 'Muestra tomada';
+    if (o.disponible == null) return 'Resultado disponible';
+    return 'Resultado revisado';
+  }
+
+  protected avanzarOrden(o: OrdenVisible): void {
+    this.ordenAccion.emit({ accion: 'avanzar', ordenId: o.id });
+  }
+
+  protected solicitarOrden(): void {
+    const descripcion = this.descOrden().trim();
+    if (!descripcion) return;
+    this.ordenAccion.emit({ accion: 'solicitar', tipo: this.tipoOrden(), descripcion });
+    this.descOrden.set('');
+  }
 
   protected readonly puedeRegistrar = computed(() => {
     if (!this.episodio()) return false;
