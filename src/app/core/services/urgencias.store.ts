@@ -202,8 +202,10 @@ export class UrgenciasStore {
   avanzarOrden(ordenId: string, responsable: string): { texto: string } | null {
     const orden = this.ordenes().find((o) => o.id === ordenId);
     if (!orden || orden.estado === 'Revisada') return null;
+    // El paso sigue lo ya ocurrido según el reloj: un paso simulado aún futuro se reemplaza por el registro manual.
+    const t = this.ahora();
     const paso: 'toma' | 'disponible' | 'revisado' =
-      orden.toma == null ? 'toma' : orden.disponible == null ? 'disponible' : 'revisado';
+      orden.toma == null || orden.toma > t ? 'toma' : orden.disponible == null || orden.disponible > t ? 'disponible' : 'revisado';
     const actualizada: OrdenDiagnostica = { ...orden, [paso]: this.ahora() };
     if (this.ordenesNuevas().some((o) => o.id === ordenId)) {
       this.ordenesNuevas.update((l) => l.map((o) => (o.id === ordenId ? actualizada : o)));

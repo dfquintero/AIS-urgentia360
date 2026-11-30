@@ -107,10 +107,16 @@ export class EscanerQr {
   protected readonly descOrden = model('');
 
   protected proximoPasoOrden(o: OrdenVisible): string | null {
-    if (o.estado === 'Revisada') return null;
-    if (o.toma == null) return 'Muestra tomada';
-    if (o.disponible == null) return 'Resultado disponible';
-    return 'Resultado revisado';
+    switch (o.estado) {
+      case 'Solicitada':
+        return 'Muestra tomada';
+      case 'En proceso':
+        return 'Resultado disponible';
+      case 'Disponible':
+        return 'Resultado revisado';
+      default:
+        return null;
+    }
   }
 
   protected avanzarOrden(o: OrdenVisible): void {
