@@ -35,6 +35,12 @@ export const routes: Routes = [
     title: 'Urgentia 360 · App conceptual de red',
     loadComponent: () => import('./features/vision/vision.page').then((m) => m.VisionPage),
   },
+  // Solo accesible por URL: no hay pestaña ni enlace en la navegación.
+  {
+    path: 'guia-estudio',
+    title: 'Guía de Estudio Integral — Arquitectura de Software',
+    loadComponent: () => import('./features/guia/guia.page').then((m) => m.GuiaPage),
+  },
   analisis('resumen', 'Resumen', () => import('./features/analisis/resumen.page').then((m) => m.ResumenPage), false),
   analisis('etapas', 'Etapas', () => import('./features/analisis/etapas.page').then((m) => m.EtapasPage)),
   analisis('horarios', 'Horarios', () => import('./features/analisis/horarios.page').then((m) => m.HorariosPage)),

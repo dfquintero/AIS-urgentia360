@@ -1,0 +1,361 @@
+<article class="guia" lang="es">
+  <header class="guia-cabecera">
+    <h1>Guía de Estudio Integral — Arquitectura de Software</h1>
+    <p>Curso: Software Architecture (2026-II) | Universidad Nacional de Colombia</p>
+    <p>Basado en las diapositivas de: Prof. Jeisson Andrés Vergara Vargas</p>
+  </header>
+
+  <h2>Módulo 1: Fundamentos de Arquitectura de Software</h2>
+
+  <h3>1. Diseño Arquitectónico vs. Diseño Detallado</h3>
+
+  <p><strong>Regla de oro del curso:</strong> "Toda arquitectura es diseño, pero no todo diseño es arquitectura".</p>
+
+  <ul>
+    <li>
+      <strong>Diseño Arquitectónico (Architectural Design):</strong> Especifica la estructura fundamental y las
+      propiedades del sistema (el panorama macro, qué componentes existen y cómo se relacionan).
+    </li>
+    <li>
+      <strong>Diseño Detallado (Detailed Design):</strong> Se enfoca en los detalles de implementación necesarios
+      para construir la arquitectura (clases, algoritmos, estructuras de datos, código fuente).
+    </li>
+    <li>
+      Definiciones clave de referencia:
+      <ul>
+        <li><strong>Taylor:</strong> Conjunto de las principales decisiones de diseño tomadas sobre un sistema.</li>
+        <li>
+          <strong>Clements / Bass:</strong> Estructura(s) del sistema, compuestas por elementos de software, sus
+          propiedades externamente visibles y las relaciones entre ellos.
+        </li>
+      </ul>
+    </li>
+  </ul>
+
+  <h3>2. Stakeholders, Concerns y Documentación</h3>
+  <ul>
+    <li>
+      <strong>Concern (Preocupación):</strong> Requisito, objetivo, intención o aspiración que un stakeholder tiene
+      sobre la arquitectura.
+    </li>
+    <li>
+      <strong>Triángulo de compromisos (Trade-offs):</strong> Todo diseño arquitectónico negocia entre Alta Calidad,
+      Bajo Costo y Corto Tiempo al Mercado (Time to Market).
+    </li>
+    <li>
+      <strong>ADD (Architecture Description Document):</strong> Conjunto de artefactos que documentan la arquitectura
+      para que los stakeholders la entiendan y verifiquen que cumple sus concerns.
+    </li>
+    <li>
+      Proceso de Definición de Arquitectura (7 pasos):
+      <ol>
+        <li>Consolidar entradas (Consolidate Inputs)</li>
+        <li>Identificar escenarios (Identify Scenarios)</li>
+        <li>Identificar estilos relevantes (Identify Relevant Architectural Styles)</li>
+        <li>Producir arquitectura candidata (Produce Candidate Architecture)</li>
+        <li>Explorar opciones arquitectónicas (Explore Architectural Options)</li>
+        <li>Evaluar arquitectura con stakeholders (Evaluate Architecture with Stakeholders)</li>
+        <li>
+          Si no es aceptable: 7A. Rehacer arquitectura (Rework Architecture) / 7B. Revisitar requisitos (Revisit
+          Requirements).
+        </li>
+      </ol>
+    </li>
+  </ul>
+
+  <h3>3. Elementos, Estructuras y Propiedades</h3>
+  <ul>
+    <li>
+      <strong>Elemento Arquitectónico:</strong> Pieza fundamental con tres características: (1) conjunto claro de
+      responsabilidades, (2) frontera definida y (3) interfaces definidas.
+    </li>
+    <li>
+      Estructuras del Sistema (System Structures):
+      <ul>
+        <li>
+          <strong>Estructuras Estáticas:</strong> Definen elementos internos en tiempo de diseño y su disposición
+          (módulos, capas).
+        </li>
+        <li>
+          <strong>Estructuras Dinámicas:</strong> Definen elementos en tiempo de ejecución (runtime) y sus
+          interacciones.
+        </li>
+      </ul>
+    </li>
+    <li>
+      Propiedades del Sistema (System Properties):
+      <ul>
+        <li>
+          <strong>Comportamiento externamente visible:</strong> Interacciones funcionales entre el sistema y su
+          entorno.
+        </li>
+        <li>
+          <strong>Propiedades / Atributos de calidad:</strong> Propiedades no funcionales externamente visibles
+          (seguridad, interoperabilidad, rendimiento, escalabilidad, resiliencia, alta disponibilidad y usabilidad).
+        </li>
+      </ul>
+    </li>
+  </ul>
+
+  <h2>Módulo 2: Estructuras y Vistas Arquitectónicas</h2>
+
+  <p>
+    Una Vista Arquitectónica (Architectural View) representa un conjunto de elementos y sus relaciones, construida
+    siguiendo un Punto de Vista (Viewpoint: colección de patrones, plantillas y convenciones).
+  </p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Estructura</th>
+        <th>Tiempo</th>
+        <th>Elementos Principales</th>
+        <th>Relaciones</th>
+        <th>Uso Principal</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Component &amp; Connector (C&amp;C)</td>
+        <td>Runtime (Dinámica)</td>
+        <td>Components (cómputo y almacenamiento con ports) y Connectors (rutas de interacción con roles).</td>
+        <td>Attachment (une port a role) e Interface Delegation (sub-arquitectura).</td>
+        <td>Especificar comportamiento en ejecución y predecir propiedades globales.</td>
+      </tr>
+      <tr>
+        <td>Layered</td>
+        <td>Diseño (Estática)</td>
+        <td>Tiers (separación física), Layers y Layer segments (separación lógica).</td>
+        <td>Allowed-to-use y allowed-to-use-below (unidireccional, sin ciclos).</td>
+        <td>Promover modificabilidad, portabilidad, reuso y separación de responsabilidades.</td>
+      </tr>
+      <tr>
+        <td>Decomposition</td>
+        <td>Diseño (Estática)</td>
+        <td>Modules, Submodules y Functionalities.</td>
+        <td>Is-part-of (jerarquía todo/parte; sin bucles y un único padre por submódulo).</td>
+        <td>Asignación de trabajo, localización de cambios y comprensión del código.</td>
+      </tr>
+      <tr>
+        <td>Deployment</td>
+        <td>Despliegue</td>
+        <td>Software elements (componentes) y Environmental elements (nodos, contenedores, redes).</td>
+        <td>Allocated-to / deployed-in (mapeo de software sobre unidades físicas).</td>
+        <td>Analizar rendimiento, disponibilidad, seguridad, dependencias y costos de hardware.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>Módulo 3: Decisiones de Diseño (Estilos, Patrones y Tácticas)</h2>
+
+  <ul>
+    <li>
+      <strong>Estilo Arquitectónico (Architectural Style):</strong> Define la estructura global del sistema (System
+      Structure). Refleja menor especificidad de dominio que un patrón (ej. Cliente-Servidor, Microservicios, Capas).
+    </li>
+    <li>
+      <strong>Patrón Arquitectónico (Architectural Pattern):</strong> Colección nombrada de decisiones aplicables a un
+      problema de diseño recurrente dentro de una estructura o propiedad. Se divide en dos grandes ramas:
+      <ul>
+        <li>
+          <strong>Patrones Estructurales (Structural Architectural Patterns):</strong> Soportan la estructura del
+          sistema. Se clasifican en:
+          <ol>
+            <li>
+              Organization Patterns: ¿Cómo están organizados los componentes? (agrupación, jerarquía, separación de
+              responsabilidades).
+            </li>
+            <li>
+              Communication Patterns: ¿Cómo se comunican los componentes? (mecanismos de interacción, conectores,
+              canales, flujos).
+            </li>
+            <li>
+              Distribution Patterns: ¿Cómo y dónde se ejecutan los componentes? (asignación/despliegue, ejecución
+              autónoma, infraestructura).
+            </li>
+          </ol>
+        </li>
+        <li>
+          <strong>Patrones de Calidad (Quality Architectural Patterns):</strong> Soportan un atributo de calidad
+          específico implementando tácticas arquitectónicas.
+        </li>
+      </ul>
+    </li>
+    <li>
+      <strong>Táctica Arquitectónica (Architectural Tactic):</strong> Decisión de diseño puntual dirigida a mejorar una
+      propiedad no funcional (atributo de calidad).
+    </li>
+  </ul>
+
+  <h2>Módulo 4: Atributos de Calidad, Tácticas y Patrones</h2>
+
+  <p>
+    Estructura del Escenario de Atributo de Calidad (6 partes): 1. Source (quién genera el estímulo) → 2. Stimulus
+    (evento que llega al sistema) → 3. Environment (condición del sistema: operación normal, sobrecarga) → 4. Artifact
+    (componente afectado) → 5. Response (reacción del sistema) → 6. Response Measure (métrica verificable: ms, %,
+    tiempo de recuperación).
+  </p>
+
+  <h3>A. Seguridad (Security)</h3>
+
+  <p>
+    Definición: Capacidad de proteger datos y recursos contra accesos no autorizados, fallos y ataques, garantizando
+    la Tríada CIA (Confidentiality, Integrity, Availability) junto con Authentication, Authorization y Non-repudiation.
+  </p>
+
+  <p>Tácticas de Seguridad:</p>
+  <ul>
+    <li><strong>Detect Attacks:</strong> Detect Intrusion, Detect Service Denial, Verify Message Integrity, Detect Message Delay.</li>
+    <li>
+      <strong>Resist Attacks:</strong> Identify Actors, Authenticate Actor, Authorize Actors, Limit Access, Limit
+      Exposure, Encrypt Data, Separate Entities, Change Default Settings.
+    </li>
+    <li><strong>React to Attacks:</strong> Revoke Access, Lock Computer, Inform Actors.</li>
+    <li><strong>Recover from Attacks:</strong> Maintain Audit Trail, Restore.</li>
+  </ul>
+
+  <p>Patrones de Seguridad vistos en clase:</p>
+  <ul>
+    <li>
+      <strong>Secure Channel Pattern:</strong> Comunicación cifrada sobre HTTP usando TLS/SSL (HTTPS) → Táctica:
+      Encrypt Data.
+    </li>
+    <li>
+      <strong>Reverse Proxy Pattern:</strong> Servidor intermediario detrás del firewall que enruta peticiones al
+      backend, balancea carga y oculta servidores internos → Táctica: Limit Access.
+    </li>
+    <li>
+      <strong>Network Segmentation Pattern:</strong> División de la red en Public Subnet (IP públicas) y Private
+      Subnet (IP privadas aisladas de Internet) → Táctica: Limit Access.
+    </li>
+    <li>
+      <strong>WAF Pattern (Web Application Firewall):</strong> Inspección de conversaciones HTTP mediante reglas para
+      bloquear ataques XSS, DoS y SQL Injection → Táctica: Detect Service Denial.
+    </li>
+  </ul>
+
+  <h3>B. Rendimiento y Escalabilidad (Performance &amp; Scalability)</h3>
+
+  <p>Definiciones clave:</p>
+  <ul>
+    <li>
+      <strong>Performance:</strong> Capacidad de cumplir requisitos de tiempo. Se mide en Response Time
+      (Responsiveness + Turnaround time, en ms) y Throughput (transacciones/minuto).
+    </li>
+    <li>
+      <strong>Scalability:</strong> Capacidad de manejar incrementos de carga (más peticiones o mayor complejidad)
+      manteniendo la predictibilidad. En la curva de rendimiento, el punto de saturación exponencial se denomina la
+      "rodilla" (Knee in the curve).
+    </li>
+    <li>
+      <strong>Pruebas:</strong> Load Testing (carga pesada de usuarios concurrentes) vs. Stress Testing (límites
+      extremos hasta llevar el sistema al fallo).
+    </li>
+  </ul>
+
+  <p>Tácticas de Rendimiento:</p>
+  <ul>
+    <li>
+      <strong>Control Resource Demand:</strong> Manage Work Requests, Limit Event Response, Prioritize Events, Reduce
+      Computational Overhead, Bound Execution Times, Increase Efficiency.
+    </li>
+    <li>
+      <strong>Manage Resources:</strong> Increase Resources, Introduce Concurrency, Maintain Multiple Copies of
+      Computations, Maintain Multiple Copies of Data, Bound Queue Sizes, Schedule Resources.
+    </li>
+  </ul>
+
+  <p>Enfoques y Patrones vistos en clase:</p>
+  <ul>
+    <li>
+      <strong>Vertical Scaling (Scale Up):</strong> Aumentar capacidad de hardware de un nodo existente (Táctica:
+      Increase Resources). Desventaja: genera un Punto Único de Falla (SPOF).
+    </li>
+    <li>
+      <strong>Horizontal Scaling (Scale Out):</strong> Añadir nodos adicionales idénticos (Táctica: Maintain Multiple
+      Copies of Computations). Requiere balanceo de carga.
+    </li>
+    <li>
+      <strong>Load Balancer Pattern:</strong> Intermediario que distribuye peticiones entre instancias usando
+      algoritmos estáticos (Random, Round-Robin, Weighted RR, IP Hashing) o dinámicos (Least Connections, Response
+      Time, Predictive) → Táctica: Maintain Multiple Copies of Computations.
+    </li>
+    <li>
+      <strong>Service Mesh Pattern:</strong> Capa de infraestructura dedicada con Sidecar Proxies y un Control Plane
+      que gestiona comunicación entre servicios, autenticación, enrutamiento y observabilidad sin tocar la lógica de
+      negocio → Táctica: Increase Efficiency.
+    </li>
+  </ul>
+
+  <h3>C. Confiabilidad y Disponibilidad (Reliability &amp; Availability)</h3>
+
+  <p>Conceptos clave:</p>
+  <ul>
+    <li><strong>Reliability:</strong> Capacidad del software para operar sin errores.</li>
+    <li>
+      <strong>Availability:</strong> Capacidad de estar completamente operacional cuando se requiere. Meta principal:
+      Eliminar cualquier Punto Único de Falla (SPOF). Tiempo de recuperación en segundos, minutos u horas.
+    </li>
+    <li>
+      <strong>Resilience:</strong> Capacidad de gestionar eficazmente fallos que puedan afectar la disponibilidad.
+    </li>
+    <li>
+      <strong>Fault Tolerance:</strong> Capacidad de continuar operando ante fallos sin que el usuario perciba la
+      interrupción.
+    </li>
+    <li>
+      <strong>Failover:</strong> Capacidad de que un elemento asuma la identidad y responsabilidades de otro que
+      falló.
+    </li>
+  </ul>
+
+  <p>Tácticas de Disponibilidad:</p>
+  <ul>
+    <li>
+      <strong>Detect Faults:</strong> Monitor, Ping/Echo, Heartbeat, Timestamp, Condition Monitoring, Sanity Checking,
+      Voting, Exception Detection, Self-Test.
+    </li>
+    <li>
+      <strong>Recover from Faults — Preparation &amp; Repair:</strong> Redundant Spare, Rollback, Exception Handling,
+      Software Upgrade, Retry, Ignore Faulty Behavior, Graceful Degradation, Reconfiguration. |
+      <strong>Reintroduction:</strong> Shadow, State Resynchronization, Escalating Restart, Nonstop Forwarding.
+    </li>
+    <li>
+      <strong>Prevent Faults:</strong> Removal from Service, Transactions, Predictive Model, Exception Prevention,
+      Increase Competence Set.
+    </li>
+  </ul>
+
+  <p>Patrones de Disponibilidad vistos en clase:</p>
+  <ul>
+    <li>
+      <strong>Replication Pattern:</strong> Mantener copias de datos o servicios (síncrona, asíncrona,
+      periódica/batch, anárquica) → Táctica: Redundant Spare.
+    </li>
+    <li>
+      <strong>Active Redundancy (Hot Spare):</strong> Activo y repuesto operan simultáneamente procesando en paralelo;
+      conmutación instantánea sin pérdida de estado → Táctica: Redundant Spare.
+    </li>
+    <li>
+      <strong>Passive Redundancy (Warm Spare):</strong> Repuesto en segundo plano parcialmente sincronizado; requiere
+      breve fase de sincronización al fallar el activo → Táctica: Redundant Spare.
+    </li>
+    <li>
+      <strong>Spare (Cold Spare):</strong> Repuesto apagado; requiere encendido y sincronización (mayor tiempo de
+      recuperación) → Táctica: Redundant Spare.
+    </li>
+    <li>
+      <strong>Service Discovery Pattern:</strong> Registro dinámico (Service Registry) y consulta de instancias cuya
+      ubicación de red cambia dinámicamente por autoescalado o fallos → Táctica: Reconfiguration.
+    </li>
+    <li>
+      <strong>Cluster Pattern:</strong> Grupo de máquinas operando como una sola (High Performance, Active/Passive,
+      Active/Active; esquemas 2 nodos simétricos/asimétricos, Pares, Ring, N+1 Star). Diferencia clave: El Clustering
+      replica estado (stateful), mientras que el Load Balancing puro se usa cuando no se requiere estado (stateless).
+    </li>
+  </ul>
+
+  <footer class="guia-pie">
+    <p>Guía de Estudio — Software Architecture (2026-II) | Universidad Nacional de Colombia</p>
+  </footer>
+</article>
