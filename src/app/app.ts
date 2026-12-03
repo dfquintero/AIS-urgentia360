@@ -117,7 +117,7 @@ export class App {
     ),
     { initialValue: this.router.url },
   );
-  protected readonly esInicio = computed(() => /^\/(inicio|vision)\b/.test(this.url()));
+  protected readonly esInicio = computed(() => /^\/(inicio|vision|guia-estudio)\b/.test(this.url()));
   private pausaAntesDeInicio: boolean | null = null;
 
   constructor() {

@@ -643,3 +643,16 @@ a.landing-logo, a.landing-cta, a.landing-secundario { text-decoration: none; }
   .movil-isla, .movil-estado-barra { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .mapa-pulso { animation: none; } }
+
+/* Guía de estudio (solo por URL): legible y compatible con lectores de voz. */
+.guia { max-width: 780px; margin: 0 auto; padding: 28px 20px 48px; font-size: 1rem; line-height: 1.65; }
+.guia-cabecera { margin-bottom: 28px; padding-bottom: 14px; border-bottom: 2px solid var(--l-verde); }
+.guia h1 { font-size: 1.6rem; line-height: 1.3; margin: 0 0 8px; }
+.guia h2 { font-size: 1.25rem; margin: 32px 0 12px; padding-top: 12px; border-top: 1px solid var(--l-borde); color: var(--l-verde); }
+.guia h3 { font-size: 1.05rem; margin: 20px 0 8px; }
+.guia ul, .guia ol { margin: 8px 0 12px; padding-left: 26px; }
+.guia li { margin-bottom: 6px; }
+.guia table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 0.85rem; }
+.guia th, .guia td { border: 1px solid var(--l-borde); padding: 8px 10px; text-align: left; vertical-align: top; }
+.guia th { background: var(--l-panel); }
+.guia-pie { margin-top: 40px; padding-top: 12px; border-top: 1px solid var(--l-borde); color: var(--l-suave); font-size: 0.85rem; }
