@@ -67,7 +67,9 @@ import { EscanerQr } from './components/escaner-qr';
               [episodios]="store.activos()"
               [(codigo)]="codigo"
               [responsableSugerido]="responsableSugerido()"
+              [ordenes]="store.ordenes()"
               (escanear)="escanear($event)"
+              (ordenAccion)="accionOrden($event)"
             />
           } @else {
             <mat-card appearance="outlined">
@@ -131,6 +133,17 @@ export class RegistroPage {
     this.codigo.set(episodio.turno);
     this.snackBar.open(`Turno ${episodio.turno} generado. Siguiente paso obligatorio: Triage.`, 'OK', { duration: 3000 });
     Object.assign(this.recepcion, this.recepcionInicial);
+  }
+
+  protected accionOrden(accion: { accion: 'avanzar'; ordenId: string } | { accion: 'solicitar'; tipo: string; descripcion: string }): void {
+    const episodio = this.store.buscarActivo(this.codigo());
+    if (!episodio) return;
+    const responsable = RESPONSABLE_POR_ROL[this.roles.rol()];
+    const texto =
+      accion.accion === 'solicitar'
+        ? (this.store.solicitarOrden(episodio.id, accion.tipo, accion.descripcion, responsable) && 'Orden solicitada')
+        : this.store.avanzarOrden(accion.ordenId, responsable)?.texto;
+    if (texto) this.snackBar.open(`${episodio.turno}: ${texto}`, 'OK', { duration: 3000 });
   }
 
   protected escanear(solicitud: SolicitudEscaneo): void {

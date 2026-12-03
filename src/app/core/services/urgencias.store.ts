@@ -41,9 +41,12 @@ export class UrgenciasStore {
   readonly corte = this.dataset.corte;
 
   private siguienteNumero = Math.max(0, ...this.dataset.episodios.map((e) => numeroEpisodio(e.id))) + 1;
+  private siguienteOrden = Math.max(0, ...this.dataset.ordenes.map((o) => parseInt(o.id.replace(/\D/g, ''), 10) || 0)) + 1;
   private readonly manuales = signal<ReadonlyMap<string, Episodio>>(new Map());
   private readonly cortesManuales = signal<ReadonlyMap<string, number>>(new Map());
   private readonly eventosManuales = signal<EventoEpisodio[]>([]);
+  private readonly ordenesNuevas = signal<OrdenDiagnostica[]>([]);
+  private readonly ordenesEditadas = signal<ReadonlyMap<string, OrdenDiagnostica>>(new Map());
 
   readonly umbrales = signal<Umbrales>(structuredClone(UMBRALES_INICIALES) as Umbrales);
   readonly metasTriage = signal<MetasTriage>({ ...METAS_TRIAGE_INICIALES });
@@ -71,10 +74,20 @@ export class UrgenciasStore {
   readonly ordenes = computed<OrdenVisible[]>(() => {
     const t = this.ahora();
     const cortes = this.cortesManuales();
-    return this.dataset.ordenes.flatMap((o) => {
-      const estado = estadoOrden(o, Math.min(t, cortes.get(o.episodioId) ?? t));
-      return estado ? [{ ...o, estado }] : [];
+    const editadas = this.ordenesEditadas();
+    const lista = this.dataset.ordenes.flatMap((o) => {
+      const v = editadas.get(o.id);
+      const ord = v ?? o;
+      // Las órdenes nuevas o editadas a mano son registros reales: no se cortan por la marca de reproducción.
+      const limite = v ? t : Math.min(t, cortes.get(ord.episodioId) ?? t);
+      const estado = estadoOrden(ord, limite);
+      return estado ? [{ ...ord, estado }] : [];
     });
+    for (const o of this.ordenesNuevas()) {
+      const estado = estadoOrden(o, t);
+      if (estado) lista.push({ ...o, estado });
+    }
+    return lista;
   });
 
   readonly ordenesPendientes = computed(() => this.ordenes().filter((o) => o.estado !== 'Revisada'));
@@ -165,6 +178,46 @@ export class UrgenciasStore {
     return resultado;
   }
 
+  /** Ayudas diagnósticas: solicita una orden sobre el episodio activo. */
+  solicitarOrden(episodioId: string, tipo: string, descripcion: string, responsable: string): OrdenDiagnostica | null {
+    const episodio = this.buscarActivo(episodioId);
+    if (!episodio) return null;
+    const orden: OrdenDiagnostica = {
+      id: `ORD-M-${String(this.siguienteOrden++).padStart(6, '0')}`,
+      episodioId,
+      tipo,
+      descripcion,
+      sistema: tipo === 'Imagen' ? 'PACS/RIS (referencial)' : tipo === 'Laboratorio' ? 'LIS (referencial)' : 'HIS (referencial)',
+      solicitud: this.ahora(),
+      toma: null,
+      disponible: null,
+      revisado: null,
+    };
+    this.ordenesNuevas.update((l) => [...l, orden]);
+    this.registrarEvento(episodioId, 'ayudas', 'Orden solicitada', `${responsable}: ${tipo} — ${descripcion}`);
+    return orden;
+  }
+
+  /** Ayudas diagnósticas: marca el siguiente paso de la orden (toma → resultado → revisión). */
+  avanzarOrden(ordenId: string, responsable: string): { texto: string } | null {
+    const orden = this.ordenes().find((o) => o.id === ordenId);
+    if (!orden || orden.estado === 'Revisada') return null;
+    // El paso sigue lo ya ocurrido según el reloj: un paso simulado aún futuro se reemplaza por el registro manual.
+    const t = this.ahora();
+    const paso: 'toma' | 'disponible' | 'revisado' =
+      orden.toma == null || orden.toma > t ? 'toma' : orden.disponible == null || orden.disponible > t ? 'disponible' : 'revisado';
+    const actualizada: OrdenDiagnostica = { ...orden, [paso]: this.ahora() };
+    if (this.ordenesNuevas().some((o) => o.id === ordenId)) {
+      this.ordenesNuevas.update((l) => l.map((o) => (o.id === ordenId ? actualizada : o)));
+    } else {
+      this.ordenesEditadas.update((m) => new Map(m).set(ordenId, actualizada));
+    }
+    const texto =
+      paso === 'toma' ? 'Muestra o estudio iniciado' : paso === 'disponible' ? 'Resultado disponible' : 'Resultado revisado';
+    this.registrarEvento(orden.episodioId, paso === 'revisado' ? 'revaloracion' : 'ayudas', texto, `${responsable}: ${orden.descripcion}`);
+    return { texto };
+  }
+
   actualizarUmbral(etapa: EtapaId, umbral: Umbral): void {
     const amarillo = Math.max(1, Math.round(umbral.amarillo));
     const rojo = Math.max(amarillo + 1, Math.round(umbral.rojo));
@@ -189,6 +242,8 @@ export class UrgenciasStore {
     this.manuales.set(new Map());
     this.cortesManuales.set(new Map());
     this.eventosManuales.set([]);
+    this.ordenesNuevas.set([]);
+    this.ordenesEditadas.set(new Map());
   }
 
   private registrarEvento(episodioId: string, etapa: EtapaId, tipo: string, nota: string): void {
