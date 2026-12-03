@@ -69,7 +69,11 @@ const EQUIPO = [
   { nombre: 'Juan Castañeda', ...SISTEMAS },
   { nombre: 'Santiago Carrillo', ...INDUSTRIAL },
   { nombre: 'Diego Quintero', ...SISTEMAS },
-].map((m) => ({ ...m, iniciales: m.nombre.split(' ').map((p) => p[0]).join('') }));
+].map((m) => ({
+  ...m,
+  iniciales: m.nombre.split(' ').map((p) => p[0]).join(''),
+  foto: `landing/equipo/${m.nombre.toLowerCase().replace(/ /g, '-').normalize('NFD').replace(/[̀-ͯ]/g, '')}.webp`,
+}));
 
 const PASOS = [
   { titulo: 'Captura', texto: 'Digiturno genera el turno y el QR; cada escaneo registra entrada y salida de etapa.' },
