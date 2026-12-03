@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, ElementRef, inject } from '@angular
 import { Router, RouterLink } from '@angular/router';
 import { ETAPAS } from '../../core/data/catalogos';
 import { PERFILES, RolService, RolUsuario } from '../../core/services/rol.service';
-import { CarruselDiapositivas } from './components/carrusel-diapositivas';
+import { PresentacionCanva } from './components/presentacion-canva';
 
 const IMG = 'landing/';
 
@@ -79,7 +79,7 @@ const PASOS = [
 
 @Component({
   selector: 'app-inicio-page',
-  imports: [RouterLink, CarruselDiapositivas],
+  imports: [RouterLink, PresentacionCanva],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './inicio.page.html',
 })
